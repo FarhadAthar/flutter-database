@@ -115,44 +115,25 @@ class _MyHomePageState extends State<MyHomePage> {
           child: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final isLandscape =
-                    constraints.maxWidth > constraints.maxHeight;
-                final maxWidth = isLandscape ? constraints.maxWidth : 430.w;
-
                 return Center(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: maxWidth),
+                    constraints: BoxConstraints(maxWidth: 430.w),
                     child: Padding(
-                      padding: isLandscape
-                          ? EdgeInsets.symmetric(
-                              horizontal: 14.h,
-                              vertical: 8.h,
-                            )
-                          : EdgeInsets.symmetric(
-                              horizontal: 20.w,
-                              vertical: 16.h,
-                            ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 20.w,
+                        vertical: 16.h,
+                      ),
                       child: Form(
                         key: viewModel.formKey,
-                        child: isLandscape
-                            ? _LandscapeHomeLayout(
-                                viewModel: viewModel,
-                                selectedImage: _selectedImage,
-                                inputDecoration: _inputDecoration,
-                                validateEmail: _validateEmail,
-                                onPickImage: _pickImage,
-                                onSave: _saveData,
-                                onViewData: _openSavedData,
-                              )
-                            : _PortraitHomeLayout(
-                                viewModel: viewModel,
-                                selectedImage: _selectedImage,
-                                inputDecoration: _inputDecoration,
-                                validateEmail: _validateEmail,
-                                onPickImage: _pickImage,
-                                onSave: _saveData,
-                                onViewData: _openSavedData,
-                              ),
+                        child: _PortraitHomeLayout(
+                          viewModel: viewModel,
+                          selectedImage: _selectedImage,
+                          inputDecoration: _inputDecoration,
+                          validateEmail: _validateEmail,
+                          onPickImage: _pickImage,
+                          onSave: _saveData,
+                          onViewData: _openSavedData,
+                        ),
                       ),
                     ),
                   ),
@@ -271,99 +252,10 @@ class _PortraitHomeLayout extends StatelessWidget {
   }
 }
 
-class _LandscapeHomeLayout extends StatelessWidget {
-  const _LandscapeHomeLayout({
-    required this.viewModel,
-    required this.selectedImage,
-    required this.inputDecoration,
-    required this.validateEmail,
-    required this.onPickImage,
-    required this.onSave,
-    required this.onViewData,
-  });
-
-  final HomeViewModel viewModel;
-  final XFile? selectedImage;
-  final InputDecoration Function(String label) inputDecoration;
-  final String? Function(String? value) validateEmail;
-  final VoidCallback onPickImage;
-  final VoidCallback onSave;
-  final VoidCallback onViewData;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isCompact = constraints.maxHeight < 360;
-        final logoSize = isCompact ? 62.h : 82.h;
-        final fieldGap = isCompact ? 8.h : 10.h;
-        final imageHeight = isCompact
-            ? constraints.maxHeight * 0.34
-            : constraints.maxHeight * 0.38;
-
-        return Row(
-          children: [
-            Expanded(
-              flex: 32,
-              child: _GlassPanel(
-                fillHeight: true,
-                padding: EdgeInsets.all(12.h),
-                child: Column(
-                  children: [
-                    _LogoHeader(logoSize: logoSize, padding: 8.h),
-                    const Spacer(),
-                    _ActionButtons(
-                      onSave: onSave,
-                      onViewData: onViewData,
-                      buttonHeight: isCompact ? 42.h : 46.h,
-                      gap: isCompact ? 8.h : 10.h,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(width: 12.h),
-            Expanded(
-              flex: 68,
-              child: _GlassPanel(
-                fillHeight: true,
-                padding: EdgeInsets.all(12.h),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 6,
-                      child: _FormFields(
-                        viewModel: viewModel,
-                        fieldGap: fieldGap,
-                        inputDecoration: inputDecoration,
-                        validateEmail: validateEmail,
-                      ),
-                    ),
-                    SizedBox(width: 10.h),
-                    Expanded(
-                      flex: 4,
-                      child: _ImagePickerCard(
-                        selectedImage: selectedImage,
-                        height: imageHeight.clamp(96.h, 150.h),
-                        onPickImage: onPickImage,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
 class _LogoHeader extends StatelessWidget {
-  const _LogoHeader({required this.logoSize, this.padding});
+  const _LogoHeader({required this.logoSize});
 
   final double logoSize;
-  final double? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -372,7 +264,7 @@ class _LogoHeader extends StatelessWidget {
       child: Container(
         height: logoSize,
         width: logoSize,
-        padding: EdgeInsets.all(padding ?? 10.w),
+        padding: EdgeInsets.all(10.w),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.95),
           shape: BoxShape.circle,
@@ -391,22 +283,15 @@ class _LogoHeader extends StatelessWidget {
 }
 
 class _GlassPanel extends StatelessWidget {
-  const _GlassPanel({
-    required this.child,
-    this.fillHeight = false,
-    this.padding,
-  });
+  const _GlassPanel({required this.child});
 
   final Widget child;
-  final bool fillHeight;
-  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: fillHeight ? double.infinity : null,
-      padding: padding ?? EdgeInsets.all(14.w),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(22.r),
@@ -654,23 +539,13 @@ class _ImagePickerIcon extends StatelessWidget {
 }
 
 class _ActionButtons extends StatelessWidget {
-  const _ActionButtons({
-    required this.onSave,
-    required this.onViewData,
-    this.buttonHeight,
-    this.gap,
-  });
+  const _ActionButtons({required this.onSave, required this.onViewData});
 
   final VoidCallback onSave;
   final VoidCallback onViewData;
-  final double? buttonHeight;
-  final double? gap;
 
   @override
   Widget build(BuildContext context) {
-    final resolvedButtonHeight = buttonHeight ?? 48.h;
-    final resolvedGap = gap ?? 10.h;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -678,15 +553,15 @@ class _ActionButtons extends StatelessWidget {
           text: AppConstants.saveButton,
           icon: Icons.save_outlined,
           isPrimary: true,
-          height: resolvedButtonHeight,
+          height: 48.h,
           onPressed: onSave,
         ),
-        SizedBox(height: resolvedGap),
+        SizedBox(height: 10.h),
         _ModernButton(
           text: AppConstants.viewDataButton,
           icon: Icons.storage_outlined,
           isPrimary: false,
-          height: resolvedButtonHeight,
+          height: 48.h,
           onPressed: onViewData,
         ),
       ],

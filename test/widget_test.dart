@@ -42,20 +42,7 @@ void main() {
   });
 
   testWidgets('shows home form actions', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
-    await tester.pumpAndSettle();
-
-    expect(find.text('Name'), findsOneWidget);
-    expect(find.text('Email'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Save'), findsOneWidget);
-    expect(find.text('View Saved Data'), findsOneWidget);
-  });
-
-  testWidgets('shows home form actions in landscape', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(690, 360);
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
