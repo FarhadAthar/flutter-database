@@ -13,18 +13,11 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  // SystemChrome.setSystemUIOverlayStyle(
-  //   const SystemUiOverlayStyle(
-  //     statusBarColor: Colors.transparent,
-  //     systemNavigationBarColor: Colors.transparent,
-  //     systemNavigationBarDividerColor: Colors.transparent,
-  //   ),
-  // );
 
   await Hive.initFlutter();
   Hive.registerAdapter(DataModelAdapter());
 
-  await Hive.openBox<DataModel>("dataBox");
+  await Hive.openBox<DataModel>('dataBox');
 
   runApp(const MyApp());
 }
