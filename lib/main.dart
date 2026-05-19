@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_application_1/core/bindings/app_bindings.dart';
+import 'package:flutter_application_1/core/constants/app_constants.dart';
 import 'package:flutter_application_1/features/home/views/my_home_page.dart';
 import 'package:flutter_application_1/models/data_model.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,7 +18,7 @@ void main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(DataModelAdapter());
 
-  await Hive.openBox<DataModel>('dataBox');
+  await Hive.openBox<DataModel>(AppConstants.dataBoxName);
 
   runApp(const MyApp());
 }

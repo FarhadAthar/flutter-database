@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/core/constants/app_constants.dart';
 import 'package:flutter_application_1/models/data_model.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -12,7 +13,7 @@ class DatabaseHelper {
     final existingDatabase = _database;
     if (existingDatabase != null) return existingDatabase;
 
-    _database = await _initDB('app_database.db');
+    _database = await _initDB(AppConstants.databaseName);
     return _database!;
   }
 
@@ -35,12 +36,15 @@ class DatabaseHelper {
 
   Future<int> insertData(DataModel data) async {
     final db = await database;
-    return db.insert('users', data.toJson());
+    return db.insert(AppConstants.usersTable, data.toJson());
   }
 
   Future<List<DataModel>> getAllData() async {
     final db = await database;
-    final result = await db.query('users', orderBy: 'LOWER(name) ASC');
+    final result = await db.query(
+      AppConstants.usersTable,
+      orderBy: AppConstants.orderByName,
+    );
 
     return result.map(DataModel.fromJson).toList();
   }

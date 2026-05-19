@@ -1,3 +1,4 @@
+import 'package:flutter_application_1/core/constants/app_constants.dart';
 import 'package:flutter_application_1/data/local/database_helper.dart';
 import 'package:flutter_application_1/data/repositories/user_repository.dart';
 import 'package:flutter_application_1/features/home/viewmodels/home_view_model.dart';
@@ -10,7 +11,7 @@ class AppBindings extends Bindings {
   void dependencies() {
     Get.lazyPut<UserRepository>(
       () => UserRepository(
-        hiveBox: Hive.box<DataModel>('dataBox'),
+        hiveBox: Hive.box<DataModel>(AppConstants.dataBoxName),
         databaseHelper: DatabaseHelper.instance,
       ),
       fenix: true,

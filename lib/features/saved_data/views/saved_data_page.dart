@@ -36,7 +36,7 @@ class _SavedDataPageState extends State<SavedDataPage> {
         title: Row(
           children: [
             Hero(
-              tag: 'logo_hero',
+              tag: AppConstants.logoHeroTag,
               child: Image.asset(widget.logoPath, height: 45.h, width: 45.h),
             ),
             SizedBox(width: 12.w),
@@ -141,8 +141,8 @@ class _SavedDataCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: 4.h),
-            Text('Email: ${data.email}'),
-            Text('Password: ${data.password}'),
+            Text('${AppConstants.emailPrefix}: ${data.email}'),
+            Text('${AppConstants.passwordPrefix}: ${data.password}'),
           ],
         ),
         trailing: Chip(

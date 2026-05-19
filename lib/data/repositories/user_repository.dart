@@ -9,13 +9,12 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum StorageType {
-  hive('hive', AppConstants.hive, AppConstants.successColor),
-  sqflite('sqflite', AppConstants.sqflite, AppConstants.primaryColor),
-  shared('shared', AppConstants.sharedPref, AppConstants.accentColor);
+  hive(AppConstants.hive, AppConstants.successColor),
+  sqflite(AppConstants.sqflite, AppConstants.primaryColor),
+  shared(AppConstants.sharedPref, AppConstants.accentColor);
 
-  const StorageType(this.key, this.label, this.color);
+  const StorageType(this.label, this.color);
 
-  final String key;
   final String label;
   final Color color;
 }
@@ -38,8 +37,6 @@ class UserRepository {
     required DatabaseHelper databaseHelper,
   }) : _hiveBox = hiveBox,
        _databaseHelper = databaseHelper;
-
-  static const _sharedUsersKey = 'shared_users';
 
   final Box<DataModel> _hiveBox;
   final DatabaseHelper _databaseHelper;
@@ -72,7 +69,8 @@ class UserRepository {
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      final sharedUsers = prefs.getStringList(_sharedUsersKey) ?? [];
+      final sharedUsers =
+          prefs.getStringList(AppConstants.sharedUsersKey) ?? [];
 
       items.addAll(
         sharedUsers.map((jsonString) {
@@ -108,10 +106,10 @@ class UserRepository {
         await _databaseHelper.insertData(data);
       case StorageType.shared:
         final prefs = await SharedPreferences.getInstance();
-        final users = prefs.getStringList(_sharedUsersKey) ?? [];
+        final users = prefs.getStringList(AppConstants.sharedUsersKey) ?? [];
 
         users.add(jsonEncode(data.toJson()));
-        await prefs.setStringList(_sharedUsersKey, users);
+        await prefs.setStringList(AppConstants.sharedUsersKey, users);
     }
   }
 }

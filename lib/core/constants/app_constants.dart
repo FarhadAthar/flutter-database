@@ -5,6 +5,16 @@ class AppConstants {
   static const String appName = 'Rated-Sol';
   static const String appVersion = '1.0.0';
 
+  static const String dataBoxName = 'dataBox';
+  static const String sharedUsersKey = 'shared_users';
+  static const String databaseName = 'app_database.db';
+  static const String usersTable = 'users';
+  static const String orderByName = 'LOWER(name) ASC';
+
+  static const String logoImagePath = 'assets/images/logo.png';
+  static const String backgroundImagePath = 'assets/images/bg1.jpg';
+  static const String logoHeroTag = 'logo_hero';
+
   static const Color primaryColor = Color(0xFF1E88E5);
   static const Color secondaryColor = Color(0xFF42A5F5);
   static const Color accentColor = Color(0xFFFFC107);
@@ -85,4 +95,6 @@ class AppConstants {
   static const String allSavedData = 'All Saved Data';
   static const String searchByName = 'Search by Name';
   static const String noDataFound = 'Koi data nahi mila';
+  static const String emailPrefix = 'Email';
+  static const String passwordPrefix = 'Password';
 }

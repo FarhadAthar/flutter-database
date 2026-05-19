@@ -106,39 +106,35 @@ class _MyHomePageState extends State<MyHomePage> {
         height: double.infinity,
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/bg1.jpg'),
+            image: AssetImage(AppConstants.backgroundImagePath),
             fit: BoxFit.cover,
           ),
         ),
         child: Container(
           color: Colors.black.withValues(alpha: 0.18),
           child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 430.w),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 20.w,
-                        vertical: 16.h,
-                      ),
-                      child: Form(
-                        key: viewModel.formKey,
-                        child: _PortraitHomeLayout(
-                          viewModel: viewModel,
-                          selectedImage: _selectedImage,
-                          inputDecoration: _inputDecoration,
-                          validateEmail: _validateEmail,
-                          onPickImage: _pickImage,
-                          onSave: _saveData,
-                          onViewData: _openSavedData,
-                        ),
-                      ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 430.w),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 16.h,
+                  ),
+                  child: Form(
+                    key: viewModel.formKey,
+                    child: _PortraitHomeLayout(
+                      viewModel: viewModel,
+                      selectedImage: _selectedImage,
+                      inputDecoration: _inputDecoration,
+                      validateEmail: _validateEmail,
+                      onPickImage: _pickImage,
+                      onSave: _saveData,
+                      onViewData: _openSavedData,
                     ),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
         ),
@@ -149,7 +145,7 @@ class _MyHomePageState extends State<MyHomePage> {
   void _openSavedData() {
     FocusManager.instance.primaryFocus?.unfocus();
     Get.to(
-      () => const SavedDataPage(logoPath: 'assets/images/logo.png'),
+      () => const SavedDataPage(logoPath: AppConstants.logoImagePath),
     )?.then((_) => FocusManager.instance.primaryFocus?.unfocus());
   }
 
@@ -260,7 +256,7 @@ class _LogoHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Hero(
-      tag: 'logo_hero',
+      tag: AppConstants.logoHeroTag,
       child: Container(
         height: logoSize,
         width: logoSize,
@@ -276,7 +272,7 @@ class _LogoHeader extends StatelessWidget {
             ),
           ],
         ),
-        child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
+        child: Image.asset(AppConstants.logoImagePath, fit: BoxFit.contain),
       ),
     );
   }
