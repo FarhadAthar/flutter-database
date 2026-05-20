@@ -23,11 +23,15 @@ class SavedDataItem {
   const SavedDataItem({
     required this.data,
     required this.source,
+    required this.storageType,
+    required this.storageKey,
     required this.color,
   });
 
   final DataModel data;
   final String source;
+  final StorageType storageType;
+  final Object storageKey;
   final Color color;
 }
 
@@ -42,15 +46,22 @@ class UserRepository {
   final DatabaseHelper _databaseHelper;
 
   Future<List<SavedDataItem>> getAllUsers() async {
-    final items = <SavedDataItem>[
-      ..._hiveBox.values.map(
-        (data) => SavedDataItem(
+    final items = <SavedDataItem>[];
+
+    for (final key in _hiveBox.keys) {
+      final data = _hiveBox.get(key);
+      if (data == null) continue;
+
+      items.add(
+        SavedDataItem(
           data: data,
           source: StorageType.hive.label,
+          storageType: StorageType.hive,
+          storageKey: key,
           color: StorageType.hive.color,
         ),
-      ),
-    ];
+      );
+    }
 
     try {
       final sqfliteUsers = await _databaseHelper.getAllData();
@@ -59,6 +70,8 @@ class UserRepository {
           (data) => SavedDataItem(
             data: data,
             source: StorageType.sqflite.label,
+            storageType: StorageType.sqflite,
+            storageKey: data.id ?? -1,
             color: StorageType.sqflite.color,
           ),
         ),
@@ -73,11 +86,14 @@ class UserRepository {
           prefs.getStringList(AppConstants.sharedUsersKey) ?? [];
 
       items.addAll(
-        sharedUsers.map((jsonString) {
+        sharedUsers.indexed.map((entry) {
+          final (index, jsonString) = entry;
           final jsonMap = jsonDecode(jsonString) as Map<String, dynamic>;
           return SavedDataItem(
             data: DataModel.fromJson(jsonMap),
             source: StorageType.shared.label,
+            storageType: StorageType.shared,
+            storageKey: index,
             color: StorageType.shared.color,
           );
         }),
@@ -109,6 +125,40 @@ class UserRepository {
         final users = prefs.getStringList(AppConstants.sharedUsersKey) ?? [];
 
         users.add(jsonEncode(data.toJson()));
+        await prefs.setStringList(AppConstants.sharedUsersKey, users);
+    }
+  }
+
+  Future<void> updateUser(SavedDataItem item, DataModel data) async {
+    switch (item.storageType) {
+      case StorageType.hive:
+        await _hiveBox.put(item.storageKey, data);
+      case StorageType.sqflite:
+        await _databaseHelper.updateData(item.storageKey as int, data);
+      case StorageType.shared:
+        final prefs = await SharedPreferences.getInstance();
+        final users = prefs.getStringList(AppConstants.sharedUsersKey) ?? [];
+        final index = item.storageKey as int;
+
+        if (index < 0 || index >= users.length) return;
+        users[index] = jsonEncode(data.toJson());
+        await prefs.setStringList(AppConstants.sharedUsersKey, users);
+    }
+  }
+
+  Future<void> deleteUser(SavedDataItem item) async {
+    switch (item.storageType) {
+      case StorageType.hive:
+        await _hiveBox.delete(item.storageKey);
+      case StorageType.sqflite:
+        await _databaseHelper.deleteData(item.storageKey as int);
+      case StorageType.shared:
+        final prefs = await SharedPreferences.getInstance();
+        final users = prefs.getStringList(AppConstants.sharedUsersKey) ?? [];
+        final index = item.storageKey as int;
+
+        if (index < 0 || index >= users.length) return;
+        users.removeAt(index);
         await prefs.setStringList(AppConstants.sharedUsersKey, users);
     }
   }

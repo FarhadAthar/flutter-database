@@ -84,6 +84,30 @@ class HomeViewModel extends GetxController {
     );
   }
 
+  Future<bool> updateSavedData(SavedDataItem item, DataModel data) async {
+    try {
+      await _repository.updateUser(item, data);
+      await loadCombinedData();
+    } catch (error, stackTrace) {
+      log('Unable to update saved data', error: error, stackTrace: stackTrace);
+      return false;
+    }
+
+    return true;
+  }
+
+  Future<bool> deleteSavedData(SavedDataItem item) async {
+    try {
+      await _repository.deleteUser(item);
+      await loadCombinedData();
+    } catch (error, stackTrace) {
+      log('Unable to delete saved data', error: error, stackTrace: stackTrace);
+      return false;
+    }
+
+    return true;
+  }
+
   void _clearForm() {
     nameController.clear();
     emailController.clear();

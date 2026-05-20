@@ -86,7 +86,19 @@ class AppConstants {
   static const String sharedPref = 'SharedPref';
 
   static const String successTitle = 'Success';
+  static const String errorTitle = 'Error';
   static const String dataSavedTo = 'Data saved to';
+  static const String updateData = 'Update Data';
+  static const String deleteData = 'Delete Data';
+  static const String dataUpdated = 'Data updated successfully';
+  static const String dataDeleted = 'Data deleted successfully';
+  static const String dataUpdateFailed = 'Data update failed';
+  static const String dataDeleteFailed = 'Data delete failed';
+  static const String confirmDelete =
+      'Are you sure you want to delete this data?';
+  static const String cancel = 'Cancel';
+  static const String update = 'Update';
+  static const String delete = 'Delete';
 
   static const String nameRequired = 'Please enter your name';
   static const String emailRequired = 'Please enter valid email';

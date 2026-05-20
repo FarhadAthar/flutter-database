@@ -49,6 +49,21 @@ class DatabaseHelper {
     return result.map(DataModel.fromJson).toList();
   }
 
+  Future<int> updateData(int id, DataModel data) async {
+    final db = await database;
+    return db.update(
+      AppConstants.usersTable,
+      data.toJson(),
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> deleteData(int id) async {
+    final db = await database;
+    return db.delete(AppConstants.usersTable, where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<void> close() async {
     final db = _database;
     if (db == null) return;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/constants/app_constants.dart';
 import 'package:flutter_application_1/features/home/viewmodels/home_view_model.dart';
 import 'package:flutter_application_1/data/repositories/user_repository.dart';
+import 'package:flutter_application_1/models/data_model.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -82,7 +83,12 @@ class _SavedDataPageState extends State<SavedDataPage> {
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 itemCount: list.length,
                 itemBuilder: (context, index) {
-                  return _SavedDataCard(item: list[index]);
+                  final item = list[index];
+                  return _SavedDataCard(
+                    item: item,
+                    onEdit: () => _openUpdateDialog(item),
+                    onDelete: () => _showDeleteDialog(item),
+                  );
                 },
               );
             }),
@@ -90,6 +96,200 @@ class _SavedDataPageState extends State<SavedDataPage> {
         ],
       ),
     );
+  }
+
+  void _openUpdateDialog(SavedDataItem item) {
+    Get.to(() => _UpdateSavedDataPage(item: item, viewModel: viewModel));
+  }
+
+  Future<void> _showDeleteDialog(SavedDataItem item) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text(AppConstants.deleteData),
+          content: const Text(AppConstants.confirmDelete),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text(AppConstants.cancel),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppConstants.errorColor,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text(AppConstants.delete),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldDelete == true) {
+      final isDeleted = await viewModel.deleteSavedData(item);
+      if (!mounted) return;
+      _showMessage(
+        isDeleted ? AppConstants.dataDeleted : AppConstants.dataDeleteFailed,
+        isDeleted ? AppConstants.successColor : AppConstants.errorColor,
+      );
+    }
+  }
+
+  void _showMessage(String message, Color backgroundColor) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: backgroundColor,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+}
+
+class _UpdateSavedDataPage extends StatefulWidget {
+  const _UpdateSavedDataPage({required this.item, required this.viewModel});
+
+  final SavedDataItem item;
+  final HomeViewModel viewModel;
+
+  @override
+  State<_UpdateSavedDataPage> createState() => _UpdateSavedDataPageState();
+}
+
+class _UpdateSavedDataPageState extends State<_UpdateSavedDataPage> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
+  late final TextEditingController _passwordController;
+  bool _isUpdating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.item.data.name);
+    _emailController = TextEditingController(text: widget.item.data.email);
+    _passwordController = TextEditingController(
+      text: widget.item.data.password,
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text(AppConstants.updateData)),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(20.w),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(
+                    labelText: AppConstants.nameLabel,
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? AppConstants.nameRequired
+                      : null,
+                ),
+                SizedBox(height: 16.h),
+                TextFormField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: AppConstants.emailLabel,
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    final email = value?.trim() ?? '';
+                    if (!GetUtils.isEmail(email)) {
+                      return AppConstants.emailRequired;
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 16.h),
+                TextFormField(
+                  controller: _passwordController,
+                  decoration: const InputDecoration(
+                    labelText: AppConstants.passwordLabel,
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? AppConstants.passwordRequired
+                      : null,
+                ),
+                SizedBox(height: 24.h),
+                ElevatedButton(
+                  onPressed: _isUpdating ? null : _updateData,
+                  child: _isUpdating
+                      ? SizedBox(
+                          height: 20.h,
+                          width: 20.h,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(AppConstants.update),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _updateData() async {
+    final formState = _formKey.currentState;
+    if (formState == null || !formState.validate()) return;
+
+    FocusScope.of(context).unfocus();
+    setState(() => _isUpdating = true);
+
+    final updatedData = DataModel(
+      name: _nameController.text.trim(),
+      email: _emailController.text.trim(),
+      password: _passwordController.text.trim(),
+    );
+
+    final isUpdated = await widget.viewModel.updateSavedData(
+      widget.item,
+      updatedData,
+    );
+
+    if (!mounted) return;
+    setState(() => _isUpdating = false);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isUpdated ? AppConstants.dataUpdated : AppConstants.dataUpdateFailed,
+        ),
+        backgroundColor: isUpdated
+            ? AppConstants.successColor
+            : AppConstants.errorColor,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    if (isUpdated) {
+      Get.back();
+    }
   }
 }
 
@@ -115,9 +315,15 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _SavedDataCard extends StatelessWidget {
-  const _SavedDataCard({required this.item});
+  const _SavedDataCard({
+    required this.item,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
   final SavedDataItem item;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -142,15 +348,56 @@ class _SavedDataCard extends StatelessWidget {
           children: [
             SizedBox(height: 4.h),
             Text('${AppConstants.emailPrefix}: ${data.email}'),
-            Text('${AppConstants.passwordPrefix}: ${data.password}'),
+            SizedBox(height: 8.h),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(
+                label: Text(item.source),
+                backgroundColor: item.color.withValues(alpha: 0.15),
+                labelStyle: TextStyle(
+                  color: item.color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ],
         ),
-        trailing: Chip(
-          label: Text(item.source),
-          backgroundColor: item.color.withValues(alpha: 0.15),
-          labelStyle: TextStyle(color: item.color, fontWeight: FontWeight.w600),
+        trailing: PopupMenuButton<_SavedDataAction>(
+          tooltip: 'Actions',
+          onSelected: (action) {
+            switch (action) {
+              case _SavedDataAction.update:
+                onEdit();
+              case _SavedDataAction.delete:
+                onDelete();
+            }
+          },
+          itemBuilder: (context) => [
+            const PopupMenuItem(
+              value: _SavedDataAction.update,
+              child: Row(
+                children: [
+                  Icon(Icons.edit_rounded, color: AppConstants.primaryColor),
+                  SizedBox(width: 10),
+                  Text(AppConstants.update),
+                ],
+              ),
+            ),
+            const PopupMenuItem(
+              value: _SavedDataAction.delete,
+              child: Row(
+                children: [
+                  Icon(Icons.delete_rounded, color: AppConstants.errorColor),
+                  SizedBox(width: 10),
+                  Text(AppConstants.delete),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
+
+enum _SavedDataAction { update, delete }

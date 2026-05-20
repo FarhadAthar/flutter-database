@@ -4,6 +4,8 @@ part 'data_model.g.dart';
 
 @HiveType(typeId: 0)
 class DataModel extends HiveObject {
+  final int? id;
+
   @HiveField(0)
   final String name;
 
@@ -13,10 +15,16 @@ class DataModel extends HiveObject {
   @HiveField(2)
   final String password;
 
-  DataModel({required this.name, required this.email, required this.password});
+  DataModel({
+    this.id,
+    required this.name,
+    required this.email,
+    required this.password,
+  });
 
   factory DataModel.fromJson(Map<String, dynamic> json) {
     return DataModel(
+      id: json['id'] as int?,
       name: json['name'] as String? ?? '',
       email: json['email'] as String? ?? '',
       password: json['password'] as String? ?? '',
